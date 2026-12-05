@@ -1,0 +1,177 @@
+{
+  "name": "One idea three posts - Huzaifa Subhani",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "31dea97e-f868-415c-a9e3-a3e8eeb4bce0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c711ab56-953a-4fb0-8b8c-fed98dc246f2",
+              "name": "idea",
+              "value": "Why sleep beats last-minute cramming before exams",
+              "type": "string"
+            },
+            {
+              "id": "88ce36ef-422a-49ef-9500-547dee2f14e7",
+              "name": "tone",
+              "value": "funny",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5b81a91a-4ad5-43f8-9371-00b3c8bbe9af",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a social media writer.\nTask: turn the idea below into three posts in the given tone.\nIdea: {{ $json.idea }}\nTone: {{ $json.tone }}\n\nRules:\n- linkedin: professional, 2-4 short paragraphs.\n- x: UNDER 280 characters, strictly.\n- instagram: a caption with 3-5 relevant hashtags.\nReturn only the structured output.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6eb9cfdc-d938-47c0-b15b-063cc21915a5",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        208
+      ],
+      "id": "7705ad0e-2ae1-4d0c-91ad-03ced93026db",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bTBa8deao08MWVbK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"linkedin\": \"A professional LinkedIn post\", \"x\": \"A short X post\", \"instagram\": \"An Instagram caption with hashtags\"}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        208
+      ],
+      "id": "66ce8cff-ee31-49a8-8751-6109e8ced508",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $input.first().json.output;\nif (out.x.length >= 280) {\n  throw new Error(`X draft too long: ${out.x.length} characters`);\n}\nreturn [{ json: out }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "12d5e722-a2a5-41ca-8825-08b107dd6842",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6bf3426e-3c84-4b11-b297-bba1781e4210",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37c51c617da548c3cc39532db378aca38a030e213a48e57063fa00eb18e372b5"
+  },
+  "nodeGroups": [],
+  "id": "huPcvzwXKu3QJKHe",
+  "tags": []
+}
